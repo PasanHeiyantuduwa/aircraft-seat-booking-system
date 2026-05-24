@@ -1,6 +1,6 @@
 body {
   margin: 0;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   background: #f3f4f6;
 }
 
@@ -8,6 +8,7 @@ body {
   display: flex;
   padding: 30px;
   gap: 60px;
+  align-items: flex-start;
 }
 
 .left-panel {
@@ -15,24 +16,45 @@ body {
 }
 
 .right-panel {
-  width: 300px;
+  width: 320px;
 }
 
 .plane {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 20px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .labels {
   display: flex;
-  gap: 10px;
-  margin-left: 10px;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 12px;
   font-weight: bold;
+  color: #374151;
+}
+
+.label-group {
+  display: flex;
+  gap: 14px;
+  width: 130px;
+}
+
+.left-labels {
+  justify-content: flex-start;
+}
+
+.right-labels {
+  justify-content: flex-end;
+  margin-left: auto;
 }
 
 .gap {
-  width: 80px;
+  width: 60px;
 }
 
 .seat-row {
@@ -45,18 +67,29 @@ body {
 .right {
   display: flex;
   gap: 10px;
+  width: 130px;
+}
+
+.right {
+  justify-content: flex-end;
 }
 
 .row-number {
   width: 40px;
   text-align: center;
   font-weight: bold;
+  color: #111827;
 }
 
 .seat {
   width: 36px;
   height: 36px;
   border-radius: 8px;
+  transition: transform 0.2s ease;
+}
+
+.seat:hover {
+  transform: scale(1.05);
 }
 
 .legend {
@@ -64,6 +97,10 @@ body {
   flex-direction: column;
   gap: 12px;
   margin-bottom: 30px;
+  padding: 20px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .box {
@@ -101,7 +138,7 @@ body {
 .form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 input,
@@ -109,11 +146,37 @@ select,
 button {
   padding: 10px;
   border-radius: 6px;
-  border: none;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #2563eb;
 }
 
 button {
   background: #111827;
   color: white;
   cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s ease;
+}
+
+button:hover {
+  background: #1f2937;
+}
+
+.labels {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 10px;
+}
+
+.label-box {
+  width: 36px;
+  text-align: center;
+  font-weight: bold;
 }

@@ -19,15 +19,21 @@ function SeatMap({ seats }) {
     <div className="plane">
 
       <div className="labels">
-        <div>A</div>
-        <div>B</div>
-        <div>C</div>
 
-        <div className="gap"></div>
+        <div className="left">
+          <div className="label-box">A</div>
+          <div className="label-box">B</div>
+          <div className="label-box">C</div>
+        </div>
 
-        <div>D</div>
-        <div>E</div>
-        <div>F</div>
+        <div className="row-number"></div>
+
+        <div className="right">
+          <div className="label-box">D</div>
+          <div className="label-box">E</div>
+          <div className="label-box">F</div>
+        </div>
+
       </div>
 
       {rows.map(row => (

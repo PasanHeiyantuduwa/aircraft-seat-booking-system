@@ -23,14 +23,53 @@ function App() {
 
   const handleBooking = async (form) => {
 
-    const res = await api.post("/book", form);
+    try {
 
-    setSeats(res.data.updatedSeats);
+      const res = await api.post("/book", form);
 
-    alert(
-      "Allocated Seats: " +
-      res.data.allocatedSeats.join(", ")
-    );
+      setSeats(res.data.updatedSeats);
+
+      // -----------------------------------
+      // FAILED RESPONSE
+      // -----------------------------------
+
+      if (!res.data.success) {
+
+        alert(
+          res.data.message || "Invalid booking request"
+        );
+
+        return;
+      }
+
+      // -----------------------------------
+      // INVALID SEAT RESPONSE
+      // -----------------------------------
+
+      if (
+        !res.data.allocatedSeats ||
+        !Array.isArray(res.data.allocatedSeats) ||
+        res.data.allocatedSeats.length === 0
+      ) {
+
+        alert("Invalid booking request");
+
+        return;
+      }
+
+      // -----------------------------------
+      // SUCCESS
+      // -----------------------------------
+
+      alert(
+        "Successfully allocated seats - " +
+        res.data.allocatedSeats.join(", ")
+      );
+
+    } catch (error) {
+
+      alert("Invalid booking request");
+    }
   };
 
   return (
