@@ -1,0 +1,252 @@
+START
+
+//---------------------------------------------------
+// STEP 1 — RECEIVE USER INPUT
+//---------------------------------------------------
+
+INPUT bookingRequest
+INPUT passengerDetails
+INPUT passengerAge
+INPUT ticketType
+INPUT wantsExtraLegroom
+INPUT hasChildren
+INPUT isSeniorPassenger
+INPUT groupSize
+
+//---------------------------------------------------
+// STEP 2 — LOAD FLIGHT DATA
+//---------------------------------------------------
+
+LOAD aircraftSeatingLayout
+LOAD occupiedSeats
+LOAD brokenSeats
+LOAD restrictedZones
+
+occupancyRate = calculateOccupancy()
+
+//---------------------------------------------------
+// STEP 3 — VALIDATE BOOKING
+//---------------------------------------------------
+
+IF bookingRequest is invalid THEN
+    DISPLAY "Invalid booking request"
+    TERMINATE booking
+ENDIF
+
+IF groupSize <= 0 THEN
+    DISPLAY "Invalid passenger count"
+    TERMINATE booking
+ENDIF
+
+//---------------------------------------------------
+// STEP 4 — APPLY SEAT TYPE RULES
+//---------------------------------------------------
+
+// Business class allocation
+IF ticketType = "BUSINESS" THEN
+    ALLOWED_ROWS = 1 to 5
+ENDIF
+
+// Economy allocation
+IF ticketType = "ECONOMY" THEN
+    ALLOWED_ROWS = 6 to 15 and 18 to 27
+ENDIF
+
+// Extra legroom request
+IF wantsExtraLegroom = TRUE THEN
+    PRIORITIZE rows 16 and 17
+ENDIF
+
+//---------------------------------------------------
+// STEP 5 — HANDLE MATURE ZONE RESTRICTIONS
+//---------------------------------------------------
+
+IF passengerAge < 18 OR hasChildren = TRUE THEN
+
+    RESTRICT rows 28 to 30
+
+ENDIF
+
+//---------------------------------------------------
+// STEP 6 — HANDLE SENIOR PASSENGERS
+//---------------------------------------------------
+
+// Seniors may bypass some optimization rules
+
+IF isSeniorPassenger = TRUE THEN
+
+    ENABLE:
+        extra-legroom access
+        mature-zone access
+        relaxed scattered-seat restrictions
+
+ENDIF
+
+//---------------------------------------------------
+// STEP 7 — APPLY OCCUPANCY DISCOUNT
+//---------------------------------------------------
+
+IF occupancyRate >= 70% THEN
+
+    APPLY 50% discount
+    TO rows 16 and 17
+
+ENDIF
+
+//---------------------------------------------------
+// STEP 8 — REMOVE INVALID SEATS
+//---------------------------------------------------
+
+FOR each seat
+
+    IF seat is occupied THEN
+        MARK unavailable
+    ENDIF
+
+    IF seat is broken THEN
+        MARK unavailable
+    ENDIF
+
+ENDFOR
+
+//---------------------------------------------------
+// STEP 9 — HANDLE GROUP BOOKINGS
+//---------------------------------------------------
+
+IF groupSize >= 2 THEN
+
+    SEARCH for adjacent available seat blocks
+
+    FOR each candidate seat block
+
+        CHECK:
+            - seat availability
+            - broken seats
+            - restricted rows
+            - ticket compatibility
+            - row capacity
+
+        //---------------------------------------------------
+        // REAL USER PREFERENCES
+        //---------------------------------------------------
+
+        PRIORITIZE:
+            - side-by-side seats
+            - aisle + middle combinations
+            - avoiding row splits
+
+        AVOID:
+            - splitting families
+            - isolated passengers
+            - unnecessary middle seats
+
+        //---------------------------------------------------
+        // FRAGMENTATION CHECK
+        //---------------------------------------------------
+
+        SIMULATE allocation
+
+        IF allocation creates isolated single seat THEN
+
+            INCREASE fragmentation score
+
+        ENDIF
+
+        //---------------------------------------------------
+        // STORE BEST OPTION
+        //---------------------------------------------------
+
+        CALCULATE:
+            comfort score
+            fragmentation score
+            adjacency score
+
+    ENDFOR
+
+    //---------------------------------------------------
+    // SELECT BEST GROUP ALLOCATION
+    //---------------------------------------------------
+
+    SELECT seat block with:
+        - lowest fragmentation score
+        - highest comfort score
+        - best adjacency
+
+    IF suitable block exists THEN
+
+        ALLOCATE seats together
+
+    ELSE
+
+        //---------------------------------------------------
+        // LAST RESORT SPLITTING
+        //---------------------------------------------------
+
+        SPLIT group carefully
+        into nearest possible seats
+
+    ENDIF
+
+//---------------------------------------------------
+// STEP 10 — HANDLE SOLO TRAVELERS
+//---------------------------------------------------
+
+ELSE
+
+    //---------------------------------------------------
+    // REAL SOLO USER PREFERENCES
+    //---------------------------------------------------
+
+    SEARCH preferred seats in order:
+
+        1. Window seats (A/F)
+        2. Aisle seats (C/D)
+        3. Middle seats (B/E)
+
+    //---------------------------------------------------
+    // PRESERVE FUTURE GROUP SPACE
+    //---------------------------------------------------
+
+    AVOID:
+        breaking large seat blocks
+
+    AVOID:
+        creating isolated single seats
+
+    //---------------------------------------------------
+    // FRAGMENTATION CHECK
+    //---------------------------------------------------
+
+    SIMULATE seat allocation
+
+    CALCULATE fragmentation impact
+
+    SELECT seat with:
+        - lowest fragmentation effect
+        - highest comfort preference
+
+    ALLOCATE seat
+
+ENDIF
+
+//---------------------------------------------------
+// STEP 11 — UPDATE FLIGHT DATA
+//---------------------------------------------------
+
+MARK allocated seats as occupied
+
+UPDATE seating map
+
+SAVE booking information
+
+//---------------------------------------------------
+// STEP 12 — DISPLAY RESULTS
+//---------------------------------------------------
+
+DISPLAY booking confirmation
+
+DISPLAY allocated seats
+
+DISPLAY updated seating layout
+
+END

@@ -1,0 +1,119 @@
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #f3f4f6;
+}
+
+.container {
+  display: flex;
+  padding: 30px;
+  gap: 60px;
+}
+
+.left-panel {
+  flex: 1;
+}
+
+.right-panel {
+  width: 300px;
+}
+
+.plane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.labels {
+  display: flex;
+  gap: 10px;
+  margin-left: 10px;
+  font-weight: bold;
+}
+
+.gap {
+  width: 80px;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.left,
+.right {
+  display: flex;
+  gap: 10px;
+}
+
+.row-number {
+  width: 40px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.seat {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.box {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+  border-radius: 4px;
+}
+
+.business {
+  background: #1e3a8a;
+}
+
+.economy {
+  background: #60a5fa;
+}
+
+.extra {
+  background: #4f46e5;
+}
+
+.mature {
+  background: #c026d3;
+}
+
+.broken {
+  background: #ef4444;
+}
+
+.occupied {
+  background: #6b7280;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+input,
+select,
+button {
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+}
+
+button {
+  background: #111827;
+  color: white;
+  cursor: pointer;
+}
