@@ -5,28 +5,16 @@ from allocator.responses import (
 
 def validate_booking(age, group_size):
 
-    # -----------------------------------
-    # CHECK INVALID AGE
-    # -----------------------------------
-
+    #defines the validations for the age criteria
     if age <= 0:
-
         return failure_response(
             "Invalid booking request"
         )
 
-    # -----------------------------------
-    # CHECK INVALID GROUP SIZE
-    # -----------------------------------
-
+    # defines the validations for the group size criteria
     if group_size <= 0:
-
         return failure_response(
             "Invalid booking request"
         )
-
-    # -----------------------------------
-    # VALID BOOKING
-    # -----------------------------------
 
     return None

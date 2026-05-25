@@ -1,57 +1,30 @@
-# -----------------------------------
-# CALCULATE OCCUPANCY
-# -----------------------------------
-
+# calculates the occupancy of the flight based on the number of seats booked
 def calculate_occupancy(seats):
-
     occupied_count = 0
 
-    # COUNT OCCUPIED SEATS
-
+    # gets the count of occupied seats
     for seat in seats:
-
         if seat["occupied"] == True:
-
             occupied_count += 1
 
-    # TOTAL SEATS
-
+    # gets the total number of seats
     total_seats = len(seats)
 
-    # RETURN PERCENTAGE
-
+    # gets the percentage of occupancy
     return occupied_count / total_seats
 
-
-# -----------------------------------
-# CHECK WINDOW SEAT
-# -----------------------------------
-
+# checks if the seat is a window seat based on the letter
 def is_window(letter):
-
     if letter == "A":
-
         return True
-
     if letter == "F":
-
         return True
-
     return False
 
-
-# -----------------------------------
-# CHECK AISLE SEAT
-# -----------------------------------
-
+# checks if the seat is an aisle seat based on the letter
 def is_aisle(letter):
-
     if letter == "C":
-
         return True
-
     if letter == "D":
-
         return True
-
     return False

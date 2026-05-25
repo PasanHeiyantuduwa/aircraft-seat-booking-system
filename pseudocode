@@ -1,8 +1,6 @@
 START
 
-//---------------------------------------------------
-// STEP 1 — RECEIVE USER INPUT
-//---------------------------------------------------
+//receive user input
 
 INPUT bookingRequest
 INPUT passengerDetails
@@ -13,9 +11,7 @@ INPUT hasChildren
 INPUT isSeniorPassenger
 INPUT groupSize
 
-//---------------------------------------------------
-// STEP 2 — LOAD FLIGHT DATA
-//---------------------------------------------------
+//load flight data
 
 LOAD aircraftSeatingLayout
 LOAD occupiedSeats
@@ -24,9 +20,7 @@ LOAD restrictedZones
 
 occupancyRate = calculateOccupancy()
 
-//---------------------------------------------------
-// STEP 3 — VALIDATE BOOKING
-//---------------------------------------------------
+//validate booking
 
 IF bookingRequest is invalid THEN
     DISPLAY "Invalid booking request"
@@ -38,9 +32,7 @@ IF groupSize <= 0 THEN
     TERMINATE booking
 ENDIF
 
-//---------------------------------------------------
-// STEP 4 — APPLY SEAT TYPE RULES
-//---------------------------------------------------
+// apply rules based on the seat type
 
 // Business class allocation
 IF ticketType = "BUSINESS" THEN
@@ -57,68 +49,41 @@ IF wantsExtraLegroom = TRUE THEN
     PRIORITIZE rows 16 and 17
 ENDIF
 
-//---------------------------------------------------
-// STEP 5 — HANDLE MATURE ZONE RESTRICTIONS
-//---------------------------------------------------
-
+//handle mature restriction zones
 IF passengerAge < 18 OR hasChildren = TRUE THEN
-
     RESTRICT rows 28 to 30
-
 ENDIF
 
-//---------------------------------------------------
-// STEP 6 — HANDLE SENIOR PASSENGERS
-//---------------------------------------------------
-
+//handle senior passengers
 // Seniors may bypass some optimization rules
 
 IF isSeniorPassenger = TRUE THEN
-
     ENABLE:
         extra-legroom access
         mature-zone access
         relaxed scattered-seat restrictions
-
 ENDIF
 
-//---------------------------------------------------
-// STEP 7 — APPLY OCCUPANCY DISCOUNT
-//---------------------------------------------------
-
+//apply discount if occupancy is above 70%
 IF occupancyRate >= 70% THEN
-
     APPLY 50% discount
     TO rows 16 and 17
-
 ENDIF
 
-//---------------------------------------------------
-// STEP 8 — REMOVE INVALID SEATS
-//---------------------------------------------------
-
+//remove invalid seats
 FOR each seat
-
     IF seat is occupied THEN
         MARK unavailable
     ENDIF
-
     IF seat is broken THEN
         MARK unavailable
     ENDIF
-
 ENDFOR
 
-//---------------------------------------------------
-// STEP 9 — HANDLE GROUP BOOKINGS
-//---------------------------------------------------
-
+//handle group bookings
 IF groupSize >= 2 THEN
-
     SEARCH for adjacent available seat blocks
-
     FOR each candidate seat block
-
         CHECK:
             - seat availability
             - broken seats
@@ -126,36 +91,23 @@ IF groupSize >= 2 THEN
             - ticket compatibility
             - row capacity
 
-        //---------------------------------------------------
-        // REAL USER PREFERENCES
-        //---------------------------------------------------
-
+        //user preferences
         PRIORITIZE:
             - side-by-side seats
             - aisle + middle combinations
             - avoiding row splits
-
         AVOID:
             - splitting families
             - isolated passengers
             - unnecessary middle seats
 
-        //---------------------------------------------------
-        // FRAGMENTATION CHECK
-        //---------------------------------------------------
-
+        //check fragmentation (whether group seating gets broken)
         SIMULATE allocation
-
         IF allocation creates isolated single seat THEN
-
             INCREASE fragmentation score
-
         ENDIF
 
-        //---------------------------------------------------
-        // STORE BEST OPTION
-        //---------------------------------------------------
-
+        //calculate and store the best score based on multiple criteria
         CALCULATE:
             comfort score
             fragmentation score
@@ -163,90 +115,52 @@ IF groupSize >= 2 THEN
 
     ENDFOR
 
-    //---------------------------------------------------
-    // SELECT BEST GROUP ALLOCATION
-    //---------------------------------------------------
-
+    //select the best group allocation
     SELECT seat block with:
         - lowest fragmentation score
         - highest comfort score
         - best adjacency
-
     IF suitable block exists THEN
-
         ALLOCATE seats together
-
     ELSE
 
-        //---------------------------------------------------
-        // LAST RESORT SPLITTING
-        //---------------------------------------------------
-
+        //splitting groups if no other option is available
         SPLIT group carefully
         into nearest possible seats
-
     ENDIF
 
-//---------------------------------------------------
-// STEP 10 — HANDLE SOLO TRAVELERS
-//---------------------------------------------------
+//handle solo travellers
 
 ELSE
 
-    //---------------------------------------------------
-    // REAL SOLO USER PREFERENCES
-    //---------------------------------------------------
-
+    //solo travellers' preferences
     SEARCH preferred seats in order:
-
         1. Window seats (A/F)
         2. Aisle seats (C/D)
         3. Middle seats (B/E)
 
-    //---------------------------------------------------
-    // PRESERVE FUTURE GROUP SPACE
-    //---------------------------------------------------
-
+    //preserve potential future group bookings by avoiding breaking large seating blocks
     AVOID:
         breaking large seat blocks
-
     AVOID:
         creating isolated single seats
 
-    //---------------------------------------------------
-    // FRAGMENTATION CHECK
-    //---------------------------------------------------
-
+    //check for fragmentation
     SIMULATE seat allocation
-
     CALCULATE fragmentation impact
-
     SELECT seat with:
         - lowest fragmentation effect
         - highest comfort preference
-
     ALLOCATE seat
-
 ENDIF
 
-//---------------------------------------------------
-// STEP 11 — UPDATE FLIGHT DATA
-//---------------------------------------------------
-
+//update flight data by marking allocated seats as occupied
 MARK allocated seats as occupied
-
 UPDATE seating map
-
 SAVE booking information
 
-//---------------------------------------------------
-// STEP 12 — DISPLAY RESULTS
-//---------------------------------------------------
-
+//display results
 DISPLAY booking confirmation
-
 DISPLAY allocated seats
-
 DISPLAY updated seating layout
-
 END

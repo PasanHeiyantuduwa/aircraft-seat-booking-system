@@ -2,12 +2,10 @@ from allocator.adjacency import (
     find_adjacent_seats,
     SEAT_ORDER
 )
-
 from allocator.responses import (
     success_response,
     failure_response
 )
-
 
 def allocate_group(
     available,
@@ -15,164 +13,90 @@ def allocate_group(
     group_size
 ):
 
-    # -----------------------------------
-    # TRY SINGLE ROW BOOKING
-    # -----------------------------------
-
+    # this checks whether a group can be seated together in adjacent seats (same row)
     if group_size <= 6:
-
         for row in allowed_rows:
 
-            # -----------------------------------
-            # GET SEATS FOR CURRENT ROW
-            # -----------------------------------
-
+            # returns the seats available in that row
             row_seats = []
-
             for seat in available:
-
                 if seat["row"] == row:
-
                     row_seats.append(seat)
 
-            # -----------------------------------
-            # FIND ADJACENT SEATS
-            # -----------------------------------
-
+            # returns the adjacent seats in that row to fit the group size
             adjacent_seats = find_adjacent_seats(
                 row_seats,
                 group_size
             )
 
-            # -----------------------------------
-            # IF FOUND
-            # BOOK THEM
-            # -----------------------------------
-
+            # if found, adjacent seats are marked as occupied
             if adjacent_seats:
-
                 for seat in adjacent_seats:
-
                     seat["occupied"] = True
-
                 return success_response(
                     "Seats booked successfully",
                     adjacent_seats
                 )
 
-    # -----------------------------------
-    # MULTI ROW BOOKING
-    # -----------------------------------
-
+    # defines a list to store the allocated seats
     allocated_seats = []
-
     remaining_people = group_size
 
-    # -----------------------------------
-    # LOOP THROUGH ROWS
-    # -----------------------------------
-
+    # defines a loop to allocate all people in the group
     for row in allowed_rows:
-
-        # STOP IF ALL PEOPLE ALLOCATED
-
         if remaining_people <= 0:
-
             break
 
-        # -----------------------------------
-        # GET AVAILABLE SEATS IN ROW
-        # -----------------------------------
-
+        # gets the remaining seats in that row
         row_seats = []
-
         for seat in available:
-
             if seat["row"] == row:
-
                 row_seats.append(seat)
 
-        # -----------------------------------
-        # SORT ROW SEATS
-        # -----------------------------------
-
+        # sorts the seats in that row by letter to ensure the correct order is maintained
         sorted_row_seats = []
-
         for letter in SEAT_ORDER:
-
             for seat in row_seats:
-
                 if seat["letter"] == letter:
-
                     sorted_row_seats.append(
                         seat
                     )
 
-        # -----------------------------------
-        # SKIP EMPTY ROW
-        # -----------------------------------
-
+        # defines when to skip a row
         if len(sorted_row_seats) == 0:
-
             continue
 
-        # -----------------------------------
-        # CALCULATE HOW MANY TO TAKE
-        # -----------------------------------
-
+        # defines how many seats to take from a row depending on how many people are left
         if remaining_people < len(
             sorted_row_seats
         ):
-
             take_count = remaining_people
-
         else:
-
             take_count = len(
                 sorted_row_seats
             )
 
-        # -----------------------------------
-        # TAKE SEATS
-        # -----------------------------------
-
+        # defines how to take the available seats and mark them as occupied
         selected_seats = sorted_row_seats[
             0:take_count
         ]
-
-        # -----------------------------------
-        # MARK AS OCCUPIED
-        # -----------------------------------
-
         for seat in selected_seats:
-
             seat["occupied"] = True
-
             allocated_seats.append(seat)
 
-        # -----------------------------------
-        # REDUCE REMAINING COUNT
-        # -----------------------------------
-
+        # after assigning seats, the remaining count of people is updated
         remaining_people = (
             remaining_people - take_count
         )
 
-    # -----------------------------------
-    # SUCCESS
-    # -----------------------------------
-
+    # success response
     if len(allocated_seats) == group_size:
-
         return success_response(
             "Seats allocated across nearby rows",
             allocated_seats
         )
 
-    # -----------------------------------
-    # FAILURE
-    # -----------------------------------
-
+    # failure response
     return failure_response(
         f"Could not allocate {group_size} nearby seats."
     )

@@ -29,66 +29,44 @@ function App() {
 
       setSeats(res.data.updatedSeats);
 
-      // -----------------------------------
-      // FAILED RESPONSE
-      // -----------------------------------
-
+      // defines a failed response if the booking was not successful
       if (!res.data.success) {
-
         alert(
           res.data.message || "Invalid booking request"
         );
-
         return;
       }
 
-      // -----------------------------------
-      // INVALID SEAT RESPONSE
-      // -----------------------------------
-
+      // defines a failed response if the allocatedSeats field is empty
       if (
         !res.data.allocatedSeats ||
         !Array.isArray(res.data.allocatedSeats) ||
         res.data.allocatedSeats.length === 0
       ) {
-
         alert("Invalid booking request");
-
         return;
       }
 
-      // -----------------------------------
-      // SUCCESS
-      // -----------------------------------
-
+      // success message
       alert(
         "Successfully allocated seats - " +
         res.data.allocatedSeats.join(", ")
       );
 
     } catch (error) {
-
       alert("Invalid booking request");
     }
   };
 
   return (
     <div className="container">
-
       <div className="left-panel">
-
         <SeatMap seats={seats} />
-
       </div>
-
       <div className="right-panel">
-
         <Legend />
-
         <BookingForm onBook={handleBooking} />
-
       </div>
-
     </div>
   );
 }

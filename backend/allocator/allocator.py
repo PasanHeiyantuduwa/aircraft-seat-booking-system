@@ -1,89 +1,53 @@
 from allocator.validations import validate_booking
-
 from allocator.rules import apply_rules
-
 from allocator.group_booking import allocate_group
-
 from allocator.solo_booking import allocate_solo
-
 
 def allocate_seats(seats, booking):
 
-    # -----------------------------------
-    # GET BOOKING VALUES
-    # -----------------------------------
-
+    # this is to retrieve the booking details from the request form
     age = booking["age"]
-
     group_size = booking["groupSize"]
 
-    # -----------------------------------
-    # VALIDATE BOOKING
-    # -----------------------------------
-
+    # validate the booking details using a combination of the booking function and the defined rules
     validation_result = validate_booking(
         age,
         group_size
     )
 
-    # IF INVALID
-    # RETURN ERROR
-
+    # what needs to happen if the validation fails
     if validation_result:
-
         return validation_result
 
-    # -----------------------------------
-    # APPLY RULES
-    # -----------------------------------
-
+    # apply the roles and get the allowed rows
     rules_result = apply_rules(
         seats,
         booking
     )
 
-    # -----------------------------------
-    # CHECK RULE FAILURE
-    # -----------------------------------
-
+    # condition for if the rules return a failure
     if rules_result["success"] == False:
-
         return rules_result
 
-    # -----------------------------------
-    # GET AVAILABLE SEATS
-    # -----------------------------------
-
+    # condition for if the rules return a success
     available_seats = rules_result["available"]
 
-    # -----------------------------------
-    # GET ALLOWED ROWS
-    # -----------------------------------
-
+    # gets the allowed rows from the rules
     allowed_rows = rules_result[
         "allowed_rows"
     ]
 
-    # -----------------------------------
-    # GROUP BOOKING
-    # -----------------------------------
-
+    # returns the result of the group booking function
     if group_size > 1:
-
         group_result = allocate_group(
             available_seats,
             allowed_rows,
             group_size
         )
-
         return group_result
 
-    # -----------------------------------
-    # SOLO BOOKING
-    # -----------------------------------
-
+    # returns the result of the solo booking function
     solo_result = allocate_solo(
         available_seats
     )
-
     return solo_result
